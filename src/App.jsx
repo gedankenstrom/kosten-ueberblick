@@ -174,7 +174,12 @@ function App() {
   useEffect(() => {
     async function loadState() {
       try {
-        const res = await fetch('/api/state', { cache: 'no-store' })
+        const res = await fetch('/api/state', { cache: 'no-store', credentials: 'same-origin' })
+        if (res.status === 401) {
+          window.location.replace('/login')
+          return
+        }
+        if (!res.ok) throw new Error('state_load_failed')
         const data = await res.json()
         const nextEntries = Array.isArray(data.entries) ? data.entries : defaultEntries
         const nextCategories = mergeCategories(defaultCategories, data.categories || [], nextEntries.map((entry) => entry.category))
@@ -202,12 +207,15 @@ function App() {
 
     fetch('/api/state', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         entries,
         categories: syncedCategories,
         personCount,
       }),
+    }).then((res) => {
+      if (res.status === 401) window.location.replace('/login')
     }).catch(() => {})
   }, [entries, categories, personCount, loaded])
 
@@ -370,6 +378,9 @@ function App() {
           <p className="hero-text">
             Miete, Energie, Internet & Co. – alles an einem Ort.
           </p>
+          <form className="logout-form" method="post" action="/logout">
+            <button className="ghost-button logout-button" type="submit">Abmelden</button>
+          </form>
         </div>
         <div className="summary-grid">
           <article className="summary-card accent">

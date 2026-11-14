@@ -6,6 +6,10 @@ services:
       - "9302:9302"
     environment:
       PORT: 9302
+      AUTH_USERNAME: ${AUTH_USERNAME:?Set AUTH_USERNAME in Portainer}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:?Set AUTH_PASSWORD in Portainer}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in Portainer}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     volumes:
       - kosten_ueberblick_data:/app/data
     restart: unless-stopped
