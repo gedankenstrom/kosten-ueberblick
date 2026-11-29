@@ -166,6 +166,7 @@ function App() {
   const [selectedEntryType, setSelectedEntryType] = useState('all')
   const [personCount, setPersonCount] = useState(1)
   const [netSalary, setNetSalary] = useState('')
+  const [salaryVisible, setSalaryVisible] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [newCategory, setNewCategory] = useState('')
   const [showNewCategoryInput, setShowNewCategoryInput] = useState(false)
@@ -401,7 +402,7 @@ function App() {
           </article>
           <article className={`summary-card ${summary.remaining !== null && summary.remaining < 0 ? 'over-budget' : ''}`}>
             <span>{summary.remaining === null ? 'Übrig nach Kosten · Gehalt fehlt' : 'Übrig nach Kosten'}</span>
-            <strong>{summary.remaining === null ? '—' : currency.format(summary.remaining)}</strong>
+            <strong>{salaryVisible ? (summary.remaining === null ? '—' : currency.format(summary.remaining)) : '••••••'}</strong>
           </article>
           <article className="summary-card">
             <span>Gefilterte Verträge</span>
@@ -545,7 +546,7 @@ function App() {
             <label className="salary-input-label">
               Monatliches Nettogehalt
               <input
-                type="number"
+                type={salaryVisible ? 'number' : 'password'}
                 min="0"
                 step="0.01"
                 inputMode="decimal"
@@ -554,6 +555,14 @@ function App() {
                 onChange={(event) => setNetSalary(event.target.value)}
                 aria-describedby="salary-help"
               />
+              <button
+                className="ghost-button salary-visibility-button"
+                type="button"
+                onClick={() => setSalaryVisible((visible) => !visible)}
+                aria-pressed={salaryVisible}
+              >
+                {salaryVisible ? 'Gehalt ausblenden' : 'Gehalt anzeigen'}
+              </button>
             </label>
             <p className="manage-hint" id="salary-help">
               Dein Anteil an den gefilterten Monatskosten wird davon abgezogen.
