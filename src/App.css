@@ -170,6 +170,11 @@ label,
   font-weight: 600;
 }
 
+.salary-visibility-button {
+  align-self: flex-start;
+  padding: 8px 11px;
+}
+
 .panel {
   padding: 18px;
 }
