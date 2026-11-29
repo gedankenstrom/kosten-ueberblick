@@ -165,6 +165,7 @@ function App() {
   const [selectedCategories, setSelectedCategories] = useState(defaultCategories)
   const [selectedEntryType, setSelectedEntryType] = useState('all')
   const [personCount, setPersonCount] = useState(1)
+  const [netSalary, setNetSalary] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [newCategory, setNewCategory] = useState('')
   const [showNewCategoryInput, setShowNewCategoryInput] = useState(false)
@@ -187,6 +188,7 @@ function App() {
         setCategories(nextCategories)
         setSelectedCategories(nextCategories)
         setPersonCount(typeof data.personCount === 'number' ? data.personCount : 1)
+        setNetSalary(typeof data.netSalary === 'number' ? String(data.netSalary) : '')
         setForm((current) => ({ ...current, category: nextCategories[0] || 'Wohnung' }))
       } catch {
         setEntries(defaultEntries)
@@ -213,11 +215,12 @@ function App() {
         entries,
         categories: syncedCategories,
         personCount,
+        netSalary: netSalary === '' ? null : Number(netSalary),
       }),
     }).then((res) => {
       if (res.status === 401) window.location.replace('/login')
     }).catch(() => {})
-  }, [entries, categories, personCount, loaded])
+  }, [entries, categories, personCount, netSalary, loaded])
 
   const filteredEntries = useMemo(() => {
     if (!selectedCategories.length) return []
@@ -238,8 +241,9 @@ function App() {
       (sum, entry) => sum + toPersonalMonthlyAmount(entry.amount, entry.interval, entry.entryType, personCount),
       0
     )
-    return { monthly, yearly, activeContracts, personalMonthly }
-  }, [filteredEntries, personCount])
+    const remaining = netSalary === '' ? null : Number(netSalary) - personalMonthly
+    return { monthly, yearly, activeContracts, personalMonthly, remaining }
+  }, [filteredEntries, personCount, netSalary])
 
   const byCategory = useMemo(() => {
     return categories
@@ -395,6 +399,10 @@ function App() {
             <span>Dein Anteil ({personCount} Pers.)</span>
             <strong>{currency.format(summary.personalMonthly)}</strong>
           </article>
+          <article className={`summary-card ${summary.remaining !== null && summary.remaining < 0 ? 'over-budget' : ''}`}>
+            <span>{summary.remaining === null ? 'Übrig nach Kosten · Gehalt fehlt' : 'Übrig nach Kosten'}</span>
+            <strong>{summary.remaining === null ? '—' : currency.format(summary.remaining)}</strong>
+          </article>
           <article className="summary-card">
             <span>Gefilterte Verträge</span>
             <strong>{summary.activeContracts}</strong>
@@ -533,6 +541,22 @@ function App() {
             </div>
             <p className="manage-hint">
               Geteilte Kosten werden durch {personCount} geteilt.
+            </p>
+            <label className="salary-input-label">
+              Monatliches Nettogehalt
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                placeholder="z. B. 2.500"
+                value={netSalary}
+                onChange={(event) => setNetSalary(event.target.value)}
+                aria-describedby="salary-help"
+              />
+            </label>
+            <p className="manage-hint" id="salary-help">
+              Dein Anteil an den gefilterten Monatskosten wird davon abgezogen.
             </p>
           </div>
 
