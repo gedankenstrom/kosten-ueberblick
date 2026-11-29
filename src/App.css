@@ -161,6 +161,15 @@ label,
   color: #0071e3;
 }
 
+.summary-card.over-budget strong {
+  color: #c2410c;
+}
+
+.salary-input-label {
+  color: #111827;
+  font-weight: 600;
+}
+
 .panel {
   padding: 18px;
 }
