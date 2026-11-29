@@ -192,6 +192,7 @@ const defaultState = {
   ],
   categories: ['Wohnung', 'Nebenkosten', 'Energie', 'Telekommunikation'],
   personCount: 1,
+  netSalary: null,
 }
 
 function ensureState() {
@@ -210,6 +211,7 @@ function readState() {
       entries: Array.isArray(parsed.entries) ? parsed.entries : defaultState.entries,
       categories: Array.isArray(parsed.categories) ? parsed.categories : defaultState.categories,
       personCount: typeof parsed.personCount === 'number' ? parsed.personCount : defaultState.personCount,
+      netSalary: typeof parsed.netSalary === 'number' && Number.isFinite(parsed.netSalary) && parsed.netSalary >= 0 ? parsed.netSalary : null,
     }
   } catch {
     return defaultState
@@ -328,6 +330,7 @@ const server = http.createServer((req, res) => {
           entries: Array.isArray(parsed.entries) ? parsed.entries : [],
           categories: Array.isArray(parsed.categories) ? parsed.categories : [],
           personCount: typeof parsed.personCount === 'number' ? parsed.personCount : 1,
+          netSalary: typeof parsed.netSalary === 'number' && Number.isFinite(parsed.netSalary) && parsed.netSalary >= 0 ? parsed.netSalary : null,
         }
         writeState(nextState)
         sendJson(res, 200, { ok: true })
